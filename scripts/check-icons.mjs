@@ -20,8 +20,14 @@ import { fileURLToPath } from 'node:url';
 
 /** 项目根目录（本脚本在 scripts/ 下） */
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-/** 源码根目录 */
-const SRC = join(ROOT, 'src');
+/**
+ * 源码根目录（只扫管理端）
+ *
+ * 注：本仓库是双应用工作区。图标注册体系（`style-icons.ts` / `style-icons-auto.ts`）
+ * 属于管理端的 ng-alain 壳；学生端不引 ng-alain，也就不参与这项校验。
+ * 若将来学生端开始用 `nz-icon`，需要为它单建一份注册表与校验。
+ */
+const SRC = join(ROOT, 'projects/admin/src');
 
 /**
  * `nzType` 里出现的**非图标**取值

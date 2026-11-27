@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "web": {
+    "admin": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -44,24 +44,25 @@
           "skipTests": false
         }
       },
-      "root": "",
-      "sourceRoot": "src",
+      "root": "projects/admin",
+      "sourceRoot": "projects/admin/src",
       "prefix": "app",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "browser": "src/main.ts",
-            "tsConfig": "tsconfig.app.json",
+            "browser": "projects/admin/src/main.ts",
+            "tsConfig": "projects/admin/tsconfig.app.json",
             "inlineStyleLanguage": "less",
+            "outputPath": "dist/admin",
             "assets": [
               {
                 "glob": "**/*",
                 "input": "public"
               },
-              "src/assets"
+              "projects/admin/src/assets"
             ],
-            "styles": ["src/styles.less"],
+            "styles": ["projects/admin/src/styles.less"],
             "allowedCommonJsDependencies": ["ajv", "ajv-formats", "extend", "file-saver", "mockjs"],
             "stylePreprocessorOptions": {
               "includePaths": ["node_modules/"]
@@ -84,8 +85,8 @@
               "outputHashing": "all",
               "fileReplacements": [
                 {
-                  "replace": "src/environments/environment.ts",
-                  "with": "src/environments/environment.prod.ts"
+                  "replace": "projects/admin/src/environments/environment.ts",
+                  "with": "projects/admin/src/environments/environment.prod.ts"
                 }
               ]
             },
@@ -101,10 +102,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "web:build:production"
+              "buildTarget": "admin:build:production"
             },
             "development": {
-              "buildTarget": "web:build:development"
+              "buildTarget": "admin:build:development"
             }
           },
           "defaultConfiguration": "development",
@@ -128,7 +129,103 @@
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
+            "lintFilePatterns": [
+              "projects/admin/src/**/*.ts",
+              "projects/admin/src/**/*.html"
+            ]
+          }
+        }
+      }
+    },
+    "student": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "skipTests": false,
+          "flat": false,
+          "inlineStyle": false,
+          "inlineTemplate": false,
+          "style": "less"
+        }
+      },
+      "root": "projects/student",
+      "sourceRoot": "projects/student/src",
+      "prefix": "stu",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/student/src/main.ts",
+            "tsConfig": "projects/student/tsconfig.app.json",
+            "inlineStyleLanguage": "less",
+            "outputPath": "dist/student",
+            "assets": ["projects/student/src/assets"],
+            "styles": ["projects/student/src/styles.less"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["node_modules/"]
+            }
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "400kB",
+                  "maximumError": "800kB"
+                }
+              ],
+              "outputHashing": "all",
+              "baseHref": "/s/",
+              "fileReplacements": [
+                {
+                  "replace": "projects/student/src/environments/environment.ts",
+                  "with": "projects/student/src/environments/environment.prod.ts"
+                }
+              ]
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "student:build:production"
+            },
+            "development": {
+              "buildTarget": "student:build:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "proxyConfig": "proxy.conf.js"
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "browsers": ["chromium"],
+            "runnerConfig": "vitest.config.ts"
+          },
+          "configurations": {
+            "coverage": {
+              "coverageReporters": ["lcov"],
+              "browsers": ["ChromiumHeadless"]
+            }
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "projects/student/src/**/*.ts",
+              "projects/student/src/**/*.html"
+            ]
           }
         }
       }

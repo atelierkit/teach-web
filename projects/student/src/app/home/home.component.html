@@ -1,0 +1,19 @@
+<!-- 类名沿用 kebab-case：仓库 stylelint 规则不允许 BEM 的 `__` -->
+<div class="page">
+  <header class="page-head">
+    <h1 class="page-title">我的学习</h1>
+    <p class="page-desc">这里是学生端。错题录入在电脑上用 WorkBuddy 完成，本页只负责查看与复习。</p>
+  </header>
+
+  <section class="entries">
+    @for (entry of entries; track entry.text) {
+      <article class="entry" [class.entry-disabled]="!entry.ready">
+        <h2 class="entry-title">{{ entry.text }}</h2>
+        <p class="entry-desc">{{ entry.desc }}</p>
+        @if (!entry.ready) {
+          <span class="entry-badge">待接入</span>
+        }
+      </article>
+    }
+  </section>
+</div>
