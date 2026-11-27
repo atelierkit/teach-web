@@ -7,39 +7,57 @@
 **复制之后与 `atelierkit/web` 各自独立演进，不再同步**：登录页、访问控制页、布局与菜单都可以按本项目的需要自由改动，
 不必迁就上游形状；上游的更新也不会传导过来（除依赖漏洞外，升级依赖时两边各评一次）。
 
+## 工作区结构：双应用
+
+本仓库是 **Angular CLI 多项目工作区**，两个应用物理隔离：
+
+| 应用 | 路径 | 定位 | 是否引 ng-alain |
+| --- | --- | --- | --- |
+| `admin` | `projects/admin` | 管理端 + 家长端（登录、访问控制、配置、错题管理） | 是，全套 |
+| `student` | `projects/student` | 学生端（我的错题、复习、统计） | **否** |
+
+**为什么拆**（实测数据）：`admin` 首屏初始包 2.38 MB（传输约 457 KB），其中 641 KB 是 ng-zorro + delon 的主题 CSS；
+`student` 拆出来后初始包 **214 KB（传输约 59 KB），CSS 仅 384 字节**。学生端一个表格都不用，那 641 KB 属于纯浪费。
+
+**硬约束**：
+
+- `projects/student` **不得** import `ng-alain`、`@delon/*`，也不得引 `ng-zorro-antd` 的全量主题；
+  需要某个 nz 组件时按"组件样式"单独引入（`@import "ng-zorro-antd/button/style/index.less"`）；
+- 两个应用各有独立的 `styles.less`、`index.html`、`environments/`、`tsconfig.{json,app,spec}.json`；
+- 根 `tsconfig.json` 的 `paths` 只服务 admin（`@shared` / `@core` / `@env` / `@_mock`），**student 不要用这些别名**。
+
+> **libs/core 尚未抽取**：`@core` 里的 `default.interceptor` 直接 import `@env/environment`，纯搬迁会失败，
+> 需要先改成 DI 注入（`API_CONFIG` token）。待学生端接入后端（M5）时再做，避免现在为无消费方的抽象付成本。
 
 ## 技术栈
 
 - Angular 22（standalone + `provideZonelessChangeDetection`）
-- ng-alain 22 + `@delon/*`（theme / abc / acl / auth / form / chart / cache / util）
+- admin：ng-alain 22 + `@delon/*`（theme / abc / acl / auth / form / chart / cache / util）
 - ng-zorro-antd 22、less、Yarn 1.22.22
 
-## 目录
+## admin 目录
 
 | 路径 | 说明 |
 | --- | --- |
-| `src/app/core` | 启动、菜单、拦截器、守卫、`startup.service` |
-| `src/app/layout` | `basic`（管理端布局）、`blank`（无壳）、`passport`（登录） |
-| `src/app/routes` | `home` / `passport` / `auth`（用户·角色·令牌）/ `admin`（配置·日志）/ `user` / `exception` |
-| `src/app/shared` | `SHARED_IMPORTS`、`json-schema` 小部件、`st-widget`、`utils` |
-
-> **待办（M0.5）**：拆成 `projects/admin`（管理端 + 家长端）与 `projects/student`（学生端）
-> 两个 Angular 应用，共用 `libs/core`。原因是后台主题 CSS 约 632 KB，不该送到学生手机上。
-> 拆分前的单应用结构可正常工作，拆分是结构性改造，**不要与业务开发混在一次提交里**。
+| `projects/admin/src/app/core` | 启动、菜单、拦截器、守卫、`startup.service` |
+| `projects/admin/src/app/layout` | `basic`（管理端布局）、`blank`（无壳）、`passport`（登录） |
+| `projects/admin/src/app/routes` | `home` / `passport` / `auth`（用户·角色·令牌）/ `admin`（配置·日志）/ `user` / `exception` |
+| `projects/admin/src/app/shared` | `SHARED_IMPORTS`、`json-schema` 小部件、`st-widget`、`utils` |
 
 ## 硬性规则
 
 1. **顶层菜单项只能是「组」**：`{ text, group: true, children: [...] }`。直接写 `{ text, link }` 会渲染成点不动的灰色标题；
    想放"直接可点的入口"必须 `group: false` 容器 + `children`。
-2. **图标必须注册**：`icon.value` 出现在 `src/style-icons.ts`（TS 字符串）或 `style-icons-auto.ts`（模板内自动生成），
+2. **图标必须注册**：`icon.value` 出现在 `projects/admin/src/style-icons.ts`（TS 字符串）或 `style-icons-auto.ts`（模板内自动生成），
    否则侧边栏空白、按钮抛 `the icon xxx-o does not exist`。对应关系由 `menu.constant.spec.ts` 与 `style-icons.spec.ts` 自动校验。
 3. **页面外壳统一** `page-header` + `nz-card`；不引入旧 `marbleqi/web` 的 `@brand` 组件（本仓库没有）。
 4. **服务端分页自己持 `pi` / `ps` / `total` 三个 signal**，并 `[page]="{ front: false }"`；`front` 忘关就只在当前页数据里翻页。
 5. **纯逻辑抽独立文件再测**（`*.format.ts` / `*.model.ts`），不要从 `*.component.ts` 导入逻辑。
+6. **class 名用 kebab-case**（`.entry-title`），不要 BEM 的 `__` —— stylelint 的 `selector-class-pattern` 会报错。
 
 ## ⚠️ 覆盖率陷阱（实测过）
 
-本仓库的覆盖率只统计"被测试**加载过**的文件"，且 `coverage.include/exclude` 不生效。
+覆盖率只统计"被测试**加载过**的文件"，且 `coverage.include/exclude` 不生效。
 一旦某个 spec 导入了页面组件（组件会 import `SHARED_IMPORTS`），整片页面模块就进分母，
 全局语句覆盖率从 92% 掉到 72%，门禁直接红。
 
@@ -50,10 +68,12 @@
 `.husky/pre-commit` 顺序执行：
 
 ```
-tsc -p tsconfig.app.json --noEmit
-node scripts/check-icons.mjs
+tsc -p projects/admin/tsconfig.app.json --noEmit
+tsc -p projects/student/tsconfig.app.json --noEmit
+node scripts/check-icons.mjs          # 只扫 admin（图标体系属于 ng-alain 壳）
 npx --no-install lint-staged
-ng test --watch=false
+ng test admin --watch=false
+# 学生端只有出现 spec 时才跑，避免空测试集挡住提交
 ```
 
 - **不要 `--no-verify` 绕过**；缺浏览器时先 `npx playwright install chromium`。
@@ -62,10 +82,15 @@ ng test --watch=false
 ## 运行
 
 ```bash
-yarn start          # 起开发服务器
-yarn build          # 生产构建
-yarn test           # 单元测试（浏览器模式）
-yarn lint           # lint:ts + lint:style
+yarn start            # 管理端开发服务器
+yarn start:student    # 学生端开发服务器
+yarn build            # 只构建 admin → dist/admin
+yarn build:all        # 两个都构建 → dist/admin + dist/student
+yarn test             # 管理端单测（浏览器模式）
+yarn lint             # 两个应用的 lint:ts + 全仓 stylelint
 ```
 
-后端地址见 `proxy.conf.js` 与 `src/environments/`；**不要把真实地址与密钥写进入库文件**。
+部署：`dist/admin/browser` 挂到 `/`，`dist/student/browser` 挂到 `/s/`（student 构建时 `baseHref` 已设为 `/s/`），
+`nginx.conf` 与 `Dockerfile` 已按这两个位置写好。
+
+后端地址见 `proxy.conf.js` 与 `projects/*/src/environments/`；**不要把真实地址与密钥写进入库文件**。
