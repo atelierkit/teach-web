@@ -22,6 +22,12 @@ export const routes: Routes = [
         data: { title: '账号管理' },
         loadChildren: () => import('./user/routes').then((m) => m.routes),
       },
+      // 错题（列表 / 详情），注：权限由后端 scopeOf() 过滤，家长只看得到自己名下的孩子
+      {
+        path: 'wrong-questions',
+        data: { title: '错题' },
+        loadChildren: () => import('./wrong-question/routes').then((m) => m.routes),
+      },
       // 访问控制（用户 / 角色 / 令牌），注：页面挂在主布局下，导航走侧边菜单
       {
         path: 'auth',

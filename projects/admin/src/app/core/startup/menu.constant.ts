@@ -65,6 +65,18 @@ export const MENUS: Menu[] = [
     ],
   },
   {
+    // 注：错题是本项目的主功能，放在管理员分组之前；家长与学生也都要看（后端按 scopeOf 过滤）
+    text: '错题',
+    group: true,
+    children: [
+      {
+        text: '错题列表',
+        link: '/wrong-questions/list',
+        icon: { type: 'icon', value: 'file-text' },
+      },
+    ],
+  },
+  {
     text: '管理员',
     group: true,
     children: [
