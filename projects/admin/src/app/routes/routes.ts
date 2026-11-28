@@ -28,6 +28,12 @@ export const routes: Routes = [
         data: { title: '错题' },
         loadChildren: () => import('./wrong-question/routes').then((m) => m.routes),
       },
+      // 知识点（扁平共享词表），注：只有列表页，新建 / 编辑都在弹窗里
+      {
+        path: 'knowledge',
+        data: { title: '知识点' },
+        loadChildren: () => import('./knowledge/routes').then((m) => m.routes),
+      },
       // 访问控制（用户 / 角色 / 令牌），注：页面挂在主布局下，导航走侧边菜单
       {
         path: 'auth',

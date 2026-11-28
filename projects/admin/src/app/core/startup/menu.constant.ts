@@ -74,6 +74,13 @@ export const MENUS: Menu[] = [
         link: '/wrong-questions/list',
         icon: { type: 'icon', value: 'file-text' },
       },
+      {
+        text: '知识点维护',
+        link: '/knowledge',
+        icon: { type: 'icon', value: 'profile' },
+        // 注：学生只读（录题/复习时要显示名字），维护入口只给 admin 与 parent
+        acl: ['admin', 'parent'],
+      },
     ],
   },
   {
