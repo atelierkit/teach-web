@@ -266,3 +266,239 @@ export function detailFields(row: WrongQuestionRow, studentLabel: string): Field
     { label: '更新时间', value: timeText(row.updatedAt) },
   ];
 }
+
+/** 错因多选项，注：顺序与后端 `CAUSE_TAGS` 一致，方便对照 */
+export const CAUSE_ENUM = Object.entries(CAUSE_LABELS).map(([value, label]) => ({ value, label }));
+
+/**
+ * 题型下拉
+ */
+export const TYPE_ENUM = Object.entries(TYPE_LABELS).map(([value, label]) => ({ value, label }));
+
+/**
+ * 能否修正内容
+ *
+ * 注：与后端一致 —— 只有 `draft` 可改。确认之后的题目是"家长看过并认可"的事实，
+ * 改它会让内容与当时的判断脱节；确需修正就丢弃后重新录入。
+ *
+ * @param status 状态
+ * @returns 可改时为 true
+ */
+export function canEdit(status: string): boolean {
+  return status === 'draft';
+}
+
+/**
+ * 能否确认
+ *
+ * 注：也只有 `draft`。已确认的题再确认是幂等成功，但按钮没必要给。
+ *
+ * @param status 状态
+ * @returns 可确认时为 true
+ */
+export function canConfirm(status: string): boolean {
+  return status === 'draft';
+}
+
+/**
+ * 能否丢弃
+ *
+ * 注：`draft` 与 `confirmed` 可以；`reviewing` / `mastered` 不行（设计 §4 没有从复习节奏
+ * 指出去的丢弃箭头），`discarded` 已是终态。
+ *
+ * @param status 状态
+ * @returns 可丢弃时为 true
+ */
+export function canDiscard(status: string): boolean {
+  return status === 'draft' || status === 'confirmed';
+}
+
+/**
+ * 选项转文本
+ *
+ * 注：用「每行一个选项」的文本域编辑选项，而不是嵌套表单 —— 选项是 2–4 个短对象，
+ * 嵌套表单要点开、加行、删行，录入成本远高于直接粘贴一段文本。
+ *
+ * @param options 选项数组
+ * @returns 每行 `键. 文本`
+ */
+export function optionsToText(options?: Array<{ key: string; text: string }> | null): string {
+  if (!options?.length) {
+    return '';
+  }
+  return options.map((item) => `${item.key}. ${item.text}`).join('\n');
+}
+
+/** 解析选项文本的结果 */
+export interface ParsedOptions {
+  /** 解析出的选项 */
+  options: Array<{ key: string; text: string }>;
+  /** 无法解析的行，注：非空时不得提交，避免"静默丢掉用户写的一行" */
+  invalid: string[];
+}
+
+/** 选项行的允许写法：键 + 分隔符 + 文本（`A. 1/2`、`A、1/2`、`A) 1/2` 都认） */
+const OPTION_LINE = /^\s*([A-Za-z0-9]{1,8})\s*[.、．:：)]\s*(.+?)\s*$/;
+
+/**
+ * 解析选项文本
+ *
+ * @param text 每行一个选项的文本
+ * @returns 选项与无法解析的行
+ */
+export function parseOptions(text?: string | null): ParsedOptions {
+  /** 解析出的选项 */
+  const options: Array<{ key: string; text: string }> = [];
+  /** 无法解析的行 */
+  const invalid: string[] = [];
+  for (const line of (text ?? '').split(/\r?\n/)) {
+    if (!line.trim()) {
+      continue;
+    }
+    /** 当前行的匹配结果 */
+    const matched = OPTION_LINE.exec(line);
+    if (!matched) {
+      invalid.push(line.trim());
+      continue;
+    }
+    options.push({ key: matched[1], text: matched[2] });
+  }
+  return { options, invalid };
+}
+
+/**
+ * 字符串数组转文本（知识点编码等）
+ *
+ * @param list 字符串数组
+ * @returns 顿号分隔的文本
+ */
+export function listToText(list?: string[] | null): string {
+  return list?.length ? list.join('、') : '';
+}
+
+/**
+ * 文本转字符串数组
+ *
+ * 注：顿号、逗号（中英文）、空白都能当分隔符 —— 家长手输时不会记得"要用顿号"
+ *
+ * @param text 文本
+ * @returns 去重后的非空项
+ */
+export function parseList(text?: string | null): string[] {
+  if (!text?.trim()) {
+    return [];
+  }
+  /** 拆分后的原始项 */
+  const items = text
+    .split(/[、,，\s]+/)
+    .map((item) => item.trim())
+    .filter((item) => item !== '');
+  return Array.from(new Set(items));
+}
+
+/** 修正弹窗的表单取值，注：选项与知识点在这里是多行 / 分隔文本，提交前才转成数组 */
+export interface EditForm {
+  /** 题型 */
+  type?: string;
+  /** 题干 */
+  stem?: string;
+  /** 题干 LaTeX */
+  stemLatex?: string;
+  /** 选项文本 */
+  options?: string;
+  /** 正确答案 */
+  answer?: string;
+  /** 学生作答 */
+  studentAnswer?: string;
+  /** 作答被划掉 */
+  answerStruck?: boolean;
+  /** 判定 */
+  verdict?: string;
+  /** 错因标签 */
+  causeTags?: string[];
+  /** 知识点文本 */
+  nodeIds?: string;
+  /** 难度 */
+  difficulty?: number;
+  /** 置信度 */
+  confidence?: number;
+}
+
+/** 修正提交内容，注：与后端 `WrongQuestionUpdateDto` 对齐 */
+export interface WrongQuestionUpdatePayload {
+  /** 题型 */
+  type?: string;
+  /** 题干 */
+  stem?: string;
+  /** 题干 LaTeX */
+  stemLatex?: string;
+  /** 选项 */
+  options?: Array<{ key: string; text: string }>;
+  /** 正确答案 */
+  answer?: string;
+  /** 学生作答 */
+  studentAnswer?: string;
+  /** 作答被划掉 */
+  answerStruck?: boolean;
+  /** 判定 */
+  verdict?: string;
+  /** 错因标签 */
+  causeTags?: string[];
+  /** 知识点编码 */
+  nodeIds?: string[];
+  /** 难度 */
+  difficulty?: number;
+  /** 置信度 */
+  confidence?: number;
+}
+
+/**
+ * 错题 → 修正表单初值
+ *
+ * @param row 错题记录
+ * @returns 表单初值
+ */
+export function editFormOf(row: WrongQuestionRow): EditForm {
+  return {
+    type: row.type,
+    stem: row.stem,
+    stemLatex: row.stemLatex,
+    options: optionsToText(row.options),
+    answer: row.answer,
+    studentAnswer: row.studentAnswer,
+    answerStruck: row.answerStruck,
+    verdict: row.verdict,
+    causeTags: [...row.causeTags],
+    nodeIds: listToText(row.nodeIds),
+    difficulty: row.difficulty,
+    confidence: row.confidence,
+  };
+}
+
+/**
+ * 修正表单 → 提交内容
+ *
+ * 注：选项与知识点**总是**转成数组提交（哪怕是空数组）—— 清空文本域就是"清空这两项"，
+ * 若空值不提交，用户会以为删掉了、实际还挂在原值上。
+ *
+ * @param form 表单取值
+ * @returns 提交内容
+ */
+export function buildUpdatePayload(form: EditForm): WrongQuestionUpdatePayload {
+  /** 选项解析结果 */
+  const parsed = parseOptions(form.options);
+  return {
+    type: form.type,
+    stem: form.stem?.trim(),
+    stemLatex: form.stemLatex?.trim() ?? '',
+    options: parsed.options,
+    answer: form.answer?.trim() ?? '',
+    studentAnswer: form.studentAnswer?.trim() ?? '',
+    answerStruck: form.answerStruck ?? false,
+    verdict: form.verdict,
+    causeTags: form.causeTags ?? [],
+    nodeIds: parseList(form.nodeIds),
+    difficulty: form.difficulty,
+    confidence: form.confidence,
+  };
+}

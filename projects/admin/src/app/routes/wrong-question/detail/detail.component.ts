@@ -1,11 +1,32 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { apiErrorMessage } from '@core';
 import { SHARED_IMPORTS } from '@shared';
 import { NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalService } from 'ng-zorro-antd/modal';
 
-import { detailFields, studentText, timeText, type FieldItem } from '../wrong-question.format';
+import { WrongQuestionDiscardComponent } from '../discard/discard.component';
+import { WrongQuestionEditComponent } from '../edit/edit.component';
+import {
+  buildUpdatePayload,
+  canConfirm,
+  canDiscard,
+  canEdit,
+  detailFields,
+  stemBrief,
+  studentText,
+  timeText,
+  type EditForm,
+  type FieldItem,
+} from '../wrong-question.format';
 import { WrongQuestionService, type WrongQuestionRow } from '../wrong-question.service';
 
 /**
@@ -27,6 +48,7 @@ export class WrongQuestionDetailComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly questionSrv = inject(WrongQuestionService);
   private readonly msgSrv = inject(NzMessageService);
+  private readonly modalSrv = inject(NzModalService);
 
   /** 错题记录 */
   readonly row = signal<WrongQuestionRow | null>(null);
@@ -38,6 +60,24 @@ export class WrongQuestionDetailComponent implements OnInit {
   readonly createdAtText = signal('-');
   /** 学生ID → 姓名，注：详情接口只回 studentId，姓名由 `student` 清单补齐 */
   private names: Record<number, string> = {};
+
+  /** 能否修正（仅草稿） */
+  readonly editable = computed(() => {
+    const row = this.row();
+    return row ? canEdit(row.status) : false;
+  });
+
+  /** 能否确认（仅草稿） */
+  readonly confirmable = computed(() => {
+    const row = this.row();
+    return row ? canConfirm(row.status) : false;
+  });
+
+  /** 能否丢弃（草稿 / 已确认） */
+  readonly discardable = computed(() => {
+    const row = this.row();
+    return row ? canDiscard(row.status) : false;
+  });
 
   /**
    * 页面初始化
@@ -112,6 +152,89 @@ export class WrongQuestionDetailComponent implements OnInit {
    */
   private fieldsOf(row: WrongQuestionRow): FieldItem[] {
     return detailFields(row, studentText(row.studentId, this.names, `学生 #${row.studentId}`));
+  }
+
+  /** 打开修正弹窗（仅草稿可用，按钮已按状态隐藏） */
+  edit(): void {
+    /** 当前记录 */
+    const row = this.row();
+    if (!row) {
+      return;
+    }
+    this.modalSrv
+      .create({
+        nzTitle: '修正题目内容',
+        nzContent: WrongQuestionEditComponent,
+        nzData: { row },
+        nzFooter: null,
+        nzWidth: 860,
+      })
+      .afterClose.subscribe((form: EditForm | null | undefined) => {
+        if (!form) {
+          return;
+        }
+        this.questionSrv.update(row.id, buildUpdatePayload(form)).subscribe({
+          next: () => {
+            this.msgSrv.success('已保存');
+            this.load(row.id);
+          },
+          error: (err: unknown) =>
+            this.msgSrv.error(apiErrorMessage(err, '保存失败，请稍后重试！')),
+        });
+      });
+  }
+
+  /** 确认入库 */
+  confirm(): void {
+    /** 当前记录 */
+    const row = this.row();
+    if (!row) {
+      return;
+    }
+    this.modalSrv.confirm({
+      nzTitle: '确认这道题？',
+      nzContent: '确认后计入掌握度统计，内容将不能再修改。',
+      nzOnOk: () => {
+        this.questionSrv.confirm(row.id).subscribe({
+          next: () => {
+            this.msgSrv.success('已确认');
+            this.load(row.id);
+          },
+          error: (err: unknown) =>
+            this.msgSrv.error(apiErrorMessage(err, '确认失败，请稍后重试！')),
+        });
+      },
+    });
+  }
+
+  /** 丢弃（原因必填） */
+  discard(): void {
+    /** 当前记录 */
+    const row = this.row();
+    if (!row) {
+      return;
+    }
+    this.modalSrv
+      .create({
+        nzTitle: '丢弃这道题',
+        nzContent: WrongQuestionDiscardComponent,
+        nzData: { id: row.id, stem: stemBrief(row.stem, 40) },
+        nzFooter: null,
+        nzWidth: 560,
+      })
+      .afterClose.subscribe((reason: string | null | undefined) => {
+        if (!reason) {
+          return;
+        }
+        this.questionSrv.discard(row.id, reason).subscribe({
+          next: () => {
+            this.msgSrv.success('已丢弃');
+            this.load(row.id);
+          },
+          error: (err: unknown) =>
+            this.msgSrv.error(apiErrorMessage(err, '丢弃失败，请稍后重试！')),
+        });
+      });
   }
 
   /** 返回列表 */

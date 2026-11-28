@@ -12,8 +12,10 @@ import { STChange, STColumn, STData, STPage } from '@delon/abc/st';
 import { SFComponent, SFSchema, SFSchemaEnumType, SFUISchema } from '@delon/form';
 import { SHARED_IMPORTS } from '@shared';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalService } from 'ng-zorro-antd/modal';
 import { BehaviorSubject } from 'rxjs';
 
+import { WrongQuestionDiscardComponent } from '../discard/discard.component';
 import {
   STATUS_ENUM,
   STATUS_TAGS,
@@ -21,6 +23,8 @@ import {
   VERDICT_ENUM,
   VERDICT_TAGS,
   buildWrongQuestionQuery,
+  canConfirm,
+  canDiscard,
   causeText,
   stemBrief,
   studentText,
@@ -44,6 +48,7 @@ import { WrongQuestionService, type WrongQuestionRow } from '../wrong-question.s
 export class WrongQuestionListComponent implements OnInit {
   private readonly questionSrv = inject(WrongQuestionService);
   private readonly msgSrv = inject(NzMessageService);
+  private readonly modalSrv = inject(NzModalService);
   private readonly router = inject(Router);
 
   /** 查询表单 */
@@ -147,12 +152,26 @@ export class WrongQuestionListComponent implements OnInit {
     {
       title: '操作',
       fixed: 'right',
-      width: 100,
+      width: 210,
       buttons: [
         {
           text: '详情',
           icon: 'profile',
           click: (record: STData) => this.detail(record as WrongQuestionRow),
+        },
+        {
+          text: '确认',
+          icon: 'check',
+          // 注：只有草稿能确认，其余状态按钮不出现（不是置灰 —— 置灰会让人以为是权限问题）
+          iif: (item: STData) => canConfirm(item['status'] as string),
+          pop: '确认后计入掌握度统计，内容将不能再修改。确定吗？',
+          click: (record: STData) => this.confirm(record as WrongQuestionRow),
+        },
+        {
+          text: '丢弃',
+          icon: 'close',
+          iif: (item: STData) => canDiscard(item['status'] as string),
+          click: (record: STData) => this.discard(record as WrongQuestionRow),
         },
       ],
     },
@@ -238,6 +257,53 @@ export class WrongQuestionListComponent implements OnInit {
       this.ps.set(e.ps);
       this.fresh();
     }
+  }
+
+  /**
+   * 确认入库
+   *
+   * 注：后端幂等，重复确认不会报错；这里成功后刷新列表，让状态标签立刻变
+   *
+   * @param record 错题记录
+   */
+  confirm(record: WrongQuestionRow): void {
+    this.questionSrv.confirm(record.id).subscribe({
+      next: () => {
+        this.msgSrv.success('已确认');
+        this.fresh();
+      },
+      error: (err: unknown) => this.msgSrv.error(apiErrorMessage(err, '确认失败，请稍后重试！')),
+    });
+  }
+
+  /**
+   * 丢弃（原因必填，弹窗里填）
+   *
+   * @param record 错题记录
+   */
+  discard(record: WrongQuestionRow): void {
+    this.modalSrv
+      .create({
+        nzTitle: '丢弃这道题',
+        nzContent: WrongQuestionDiscardComponent,
+        nzData: { id: record.id, stem: stemBrief(record.stem, 40) },
+        nzFooter: null,
+        nzWidth: 560,
+      })
+      .afterClose.subscribe((reason: string | null | undefined) => {
+        // 注：取消时 afterClose 也会触发，此时 reason 为 null
+        if (!reason) {
+          return;
+        }
+        this.questionSrv.discard(record.id, reason).subscribe({
+          next: () => {
+            this.msgSrv.success('已丢弃');
+            this.fresh();
+          },
+          error: (err: unknown) =>
+            this.msgSrv.error(apiErrorMessage(err, '丢弃失败，请稍后重试！')),
+        });
+      });
   }
 
   /**

@@ -2,6 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import type { WrongQuestionUpdatePayload } from './wrong-question.format';
+
 /** 选择题选项 */
 export interface QuestionOption {
   /** 选项键 */
@@ -129,6 +131,40 @@ export class WrongQuestionService {
    */
   show(id: number): Observable<WrongQuestionRow> {
     return this.http.get<WrongQuestionRow>(`wrong-question/${id}`);
+  }
+
+  /**
+   * 确认入库（此后参与掌握度统计）
+   *
+   * 注：后端幂等 —— 已确认过的题再确认会返回当前数据而不是报错
+   *
+   * @param id 题目ID
+   * @returns 变更后的错题
+   */
+  confirm(id: number): Observable<WrongQuestionRow> {
+    return this.http.post<WrongQuestionRow>(`wrong-question/${id}/confirm`, {});
+  }
+
+  /**
+   * 丢弃（不删行，原因进操作日志）
+   *
+   * @param id 题目ID
+   * @param reason 丢弃原因，注：后端必填，最长 200 字
+   * @returns 变更后的错题
+   */
+  discard(id: number, reason: string): Observable<WrongQuestionRow> {
+    return this.http.post<WrongQuestionRow>(`wrong-question/${id}/discard`, { reason });
+  }
+
+  /**
+   * 修正内容（仅草稿）
+   *
+   * @param id 题目ID
+   * @param payload 提交内容
+   * @returns 变更后的错题
+   */
+  update(id: number, payload: WrongQuestionUpdatePayload): Observable<WrongQuestionRow> {
+    return this.http.patch<WrongQuestionRow>(`wrong-question/${id}`, payload);
   }
 
   /**

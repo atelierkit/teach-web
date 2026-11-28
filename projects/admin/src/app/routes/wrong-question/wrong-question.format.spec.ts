@@ -1,13 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  buildUpdatePayload,
   buildWrongQuestionQuery,
+  canConfirm,
+  canDiscard,
+  canEdit,
   causeText,
   confidenceText,
   detailFields,
+  editFormOf,
+  listToText,
   masteryText,
   nodeText,
   optionsText,
+  optionsToText,
+  parseList,
+  parseOptions,
   stemBrief,
   studentText,
   timeText,
@@ -193,5 +202,104 @@ describe('详情字段', () => {
 
     expect(valueOf('正确答案')).toBe('-');
     expect(valueOf('学生作答')).toBe('-');
+  });
+});
+
+describe('操作可用性（与后端状态机一致）', () => {
+  it('只有草稿可修正', () => {
+    expect(canEdit('draft')).toBe(true);
+    for (const status of ['confirmed', 'reviewing', 'mastered', 'discarded']) {
+      expect(canEdit(status)).toBe(false);
+    }
+  });
+
+  it('只有草稿可确认', () => {
+    expect(canConfirm('draft')).toBe(true);
+    expect(canConfirm('confirmed')).toBe(false);
+  });
+
+  it('草稿与已确认可丢弃，复习中/已掌握/已丢弃不可', () => {
+    expect(canDiscard('draft')).toBe(true);
+    expect(canDiscard('confirmed')).toBe(true);
+    expect(canDiscard('reviewing')).toBe(false);
+    expect(canDiscard('mastered')).toBe(false);
+    expect(canDiscard('discarded')).toBe(false);
+  });
+});
+
+describe('选项文本互转', () => {
+  it('数组转文本：每行「键. 文本」', () => {
+    expect(
+      optionsToText([
+        { key: 'A', text: '1/2' },
+        { key: 'B', text: '2/3' },
+      ]),
+    ).toBe('A. 1/2\nB. 2/3');
+    expect(optionsToText(null)).toBe('');
+  });
+
+  it('文本转数组：容忍常见的几种分隔符与空行', () => {
+    expect(parseOptions('A. 1/2\n\nB、2/3\nC) 3/4').options).toEqual([
+      { key: 'A', text: '1/2' },
+      { key: 'B', text: '2/3' },
+      { key: 'C', text: '3/4' },
+    ]);
+    expect(parseOptions('').options).toEqual([]);
+  });
+
+  it('解析不了的行要报出来，不能静默丢掉', () => {
+    const parsed = parseOptions('A. 1/2\n随便写的一行');
+
+    expect(parsed.options).toEqual([{ key: 'A', text: '1/2' }]);
+    expect(parsed.invalid).toEqual(['随便写的一行']);
+  });
+});
+
+describe('知识点文本互转', () => {
+  it('数组转文本用顿号连接', () => {
+    expect(listToText(['math-g8-linear', 'math-g8-ratio'])).toBe('math-g8-linear、math-g8-ratio');
+    expect(listToText([])).toBe('');
+  });
+
+  it('文本转数组：顿号/中英文逗号/空白都认，且去重去空', () => {
+    expect(parseList('a、b，c, d  a')).toEqual(['a', 'b', 'c', 'd']);
+    expect(parseList('   ')).toEqual([]);
+  });
+});
+
+describe('修正表单与提交内容', () => {
+  it('记录转表单：选项与知识点变成文本', () => {
+    const form = editFormOf(rowOf());
+
+    expect(form.options).toBe('A. 1/2\nB. 2/3');
+    expect(form.nodeIds).toBe('math-g8-fraction');
+    expect(form.stem).toBe('下列分数中最大的是');
+    expect(form.answerStruck).toBe(false);
+  });
+
+  it('提交内容：选项与知识点总是转成数组（清空即清空）', () => {
+    const payload = buildUpdatePayload({
+      type: 'choice',
+      stem: '  改过的题干  ',
+      options: '',
+      nodeIds: '',
+      causeTags: [],
+    });
+
+    expect(payload.stem).toBe('改过的题干');
+    expect(payload.options).toEqual([]);
+    expect(payload.nodeIds).toEqual([]);
+    expect(payload.causeTags).toEqual([]);
+    expect(payload.answerStruck).toBe(false);
+  });
+
+  it('提交内容：文本域里的选项解析成对象数组', () => {
+    const payload = buildUpdatePayload({ options: 'A. 1/2\nB. 2/3', nodeIds: 'a、b' });
+
+    expect(payload.options).toEqual([
+      { key: 'A', text: '1/2' },
+      { key: 'B', text: '2/3' },
+    ]);
+    expect(payload.nodeIds).toEqual(['a', 'b']);
   });
 });
