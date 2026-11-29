@@ -175,7 +175,7 @@
                 }
               ],
               "outputHashing": "all",
-              "baseHref": "/s/",
+              "baseHref": "/",
               "fileReplacements": [
                 {
                   "replace": "projects/student/src/environments/environment.ts",

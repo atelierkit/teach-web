@@ -20,11 +20,10 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
 
 jobs:
   docker:
-    name: 构建并推送镜像
+    name: 构建并推送镜像（管理端 + 学生端）
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -73,7 +72,7 @@ jobs:
         run: npx --no-install ng test student -c coverage --coverage --watch=false
 
       - name: 编译源代码
-        # 两个应用的产物（dist/admin、dist/student）都会被 Dockerfile 拷进镜像
+        # 两个应用的产物分别由 Dockerfile（admin）与 Dockerfile.student 打进两个镜像
         run: yarn build:all
 
       - name: 准备 Buildx
@@ -88,11 +87,12 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: 生成镜像标签
-        id: meta
+      - name: 生成管理端镜像标签
+        id: meta-admin
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          # 管理端沿用仓库名：ghcr.io/atelierkit/teach-web
+          images: ${{ env.REGISTRY }}/${{ github.repository }}
           tags: |
             type=ref,event=branch
             type=ref,event=pr
@@ -101,12 +101,39 @@ jobs:
             type=sha,prefix=sha-
             type=raw,value=latest,enable={{is_default_branch}}
 
-      - name: 构建并推送
+      - name: 构建并推送管理端镜像
         uses: docker/build-push-action@v7
         with:
           context: .
+          file: Dockerfile
           push: ${{ github.event_name != 'pull_request' }}
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          tags: ${{ steps.meta-admin.outputs.tags }}
+          labels: ${{ steps.meta-admin.outputs.labels }}
+          # 两个镜像的构建缓存分 scope，避免互相覆盖
+          cache-from: type=gha,scope=admin
+          cache-to: type=gha,mode=max,scope=admin
+
+      - name: 生成学生端镜像标签
+        id: meta-student
+        uses: docker/metadata-action@v6
+        with:
+          # 学生端独立域名、独立镜像：ghcr.io/atelierkit/teach-student
+          images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/teach-student
+          tags: |
+            type=ref,event=branch
+            type=ref,event=pr
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,prefix=sha-
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: 构建并推送学生端镜像
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile.student
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta-student.outputs.tags }}
+          labels: ${{ steps.meta-student.outputs.labels }}
+          cache-from: type=gha,scope=student
+          cache-to: type=gha,mode=max,scope=student

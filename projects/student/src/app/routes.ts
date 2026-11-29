@@ -7,7 +7,7 @@ import { LoginComponent } from './login/login.component';
 /**
  * 学生端路由
  *
- * 注：全部页面挂在 `/s/` 前缀下（由构建配置的 `baseHref` 提供，见 `angular.json`），
+ * 注：学生端是独立应用、独立域名，页面挂在根路径 `/`（`baseHref` 见 `angular.json`），
  * 路由本身不要再写 `/s`，否则部署到别的前缀时要改两处。
  */
 export const routes: Routes = [

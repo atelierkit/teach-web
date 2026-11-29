@@ -93,12 +93,13 @@ yarn test             # 管理端单测（浏览器模式）
 yarn lint             # 两个应用的 lint:ts + 全仓 stylelint
 ```
 
-部署：`dist/admin/browser` 挂到 `/`，`dist/student/browser` 挂到 `/s/`（student 构建时 `baseHref` 已设为 `/s/`），
-`nginx.conf` 与 `Dockerfile` 已按这两个位置写好。
+部署：**两个应用各自打一个镜像、各自部署在一个域名的根路径 `/`**：
+`Dockerfile` 管管理端（`dist/admin/browser`），`Dockerfile.student` 管学生端（`dist/student/browser`），
+两者共用 `nginx.conf`（SPA 兜底 + `index.html`/`assets/config.json` 不缓存）。
 
 后端地址见 `proxy.conf.js` 与 `projects/*/src/environments/`；**不要把真实地址与密钥写进入库文件**。
 
 ⚠️ **`assets/config.json` 的 `baseUrl` 要填后端源，不是静态站点自身**：nginx 镜像只托管静态文件，
 不含 `/passport`、`/review` 等反代规则。填成静态站点端口（例如 `//localhost:80/`）会表现为“登录 404”。
 生产建议 `//api.example.com/` 这类独立源（后端已 `enableCors({ origin: true })`），或在前置网关上把 API 路径转到后端。
-两份文件互相独立：`/assets/config.json`（admin）与 `/s/assets/config.json`（student），改一份不影响另一份。
+两个镜像里配置路径都是 `/assets/config.json`（各自域名下），互不影响，可分别指向不同的后端源。
