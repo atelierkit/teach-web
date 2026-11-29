@@ -34,7 +34,12 @@ export class HomeComponent implements OnInit {
   protected readonly error = signal('');
   /** 占位入口 */
   protected readonly entries = [
-    { text: '我的错题', desc: '按知识点归类，支持筛选', ready: false, link: '' },
+    {
+      text: '我的错题',
+      desc: '按状态与知识点筛选',
+      ready: true,
+      link: '/wrong-questions',
+    },
     {
       text: '我的统计',
       desc: '掌握率与薄弱知识点',

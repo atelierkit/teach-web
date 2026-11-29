@@ -114,20 +114,22 @@ export function dueText(nextReviewAt: number, now: number): string {
 /**
  * 正确答案的展示文本
  *
- * @param card 复习卡片
+ * @param card 含答案的对象（复习卡片或错题列表项）
  * @returns 答案，空答案给出明确提示（不要显示成空白，会让人以为页面坏了）
  */
-export function answerText(card: ReviewCard): string {
+export function answerText(card: Pick<ReviewCard, 'answer'>): string {
   return card.answer.trim() || '（未识别到答案，请口头核对）';
 }
 
 /**
  * 学生原作答的展示文本
  *
- * @param card 复习卡片
+ * @param card 含作答与划掉标记的对象
  * @returns 作答；被划掉时明确标注，注：划掉的答案不能当成有效作答
  */
-export function studentAnswerText(card: ReviewCard): string {
+export function studentAnswerText(
+  card: Pick<ReviewCard, 'studentAnswer' | 'answerStruck'>,
+): string {
   const text = card.studentAnswer.trim();
   if (!text) {
     return '（未记录）';

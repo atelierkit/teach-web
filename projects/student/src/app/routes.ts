@@ -19,6 +19,13 @@ export const routes: Routes = [
     data: { title: '我的学习' },
   },
   {
+    path: 'wrong-questions',
+    loadComponent: () =>
+      import('./wrong-question/wrong-question.component').then((m) => m.WrongQuestionComponent),
+    canActivate: [authGuard],
+    data: { title: '我的错题' },
+  },
+  {
     path: 'stats',
     loadComponent: () => import('./stats/stats.component').then((m) => m.StatsComponent),
     canActivate: [authGuard],
