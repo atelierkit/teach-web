@@ -68,6 +68,10 @@ jobs:
         # 覆盖率门槛只在带 --coverage 时生效，所以 CI 跑 coverage 配置而不是裸 ng test
         run: npx --no-install ng test admin -c coverage --coverage --watch=false
 
+      - name: 学生端单元测试与覆盖率门槛
+        # 学生端有独立 spec（复习 / 统计 / 错题的纯逻辑），漏跑会让它悄悄退化
+        run: npx --no-install ng test student -c coverage --coverage --watch=false
+
       - name: 编译源代码
         # 两个应用的产物（dist/admin、dist/student）都会被 Dockerfile 拷进镜像
         run: yarn build:all

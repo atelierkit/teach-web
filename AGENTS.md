@@ -97,3 +97,8 @@ yarn lint             # 两个应用的 lint:ts + 全仓 stylelint
 `nginx.conf` 与 `Dockerfile` 已按这两个位置写好。
 
 后端地址见 `proxy.conf.js` 与 `projects/*/src/environments/`；**不要把真实地址与密钥写进入库文件**。
+
+⚠️ **`assets/config.json` 的 `baseUrl` 要填后端源，不是静态站点自身**：nginx 镜像只托管静态文件，
+不含 `/passport`、`/review` 等反代规则。填成静态站点端口（例如 `//localhost:80/`）会表现为“登录 404”。
+生产建议 `//api.example.com/` 这类独立源（后端已 `enableCors({ origin: true })`），或在前置网关上把 API 路径转到后端。
+两份文件互相独立：`/assets/config.json`（admin）与 `/s/assets/config.json`（student），改一份不影响另一份。
