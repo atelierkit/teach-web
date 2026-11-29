@@ -57,4 +57,22 @@ describe('StudentService', () => {
     expect(req.request.method).toBe('DELETE');
     req.flush({ id: 7, accountUserId: null });
   });
+
+  it('建档走 POST student', () => {
+    service.create({ name: '小明', grade: '七年级' }).subscribe();
+
+    const req = http.expectOne('student');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ name: '小明', grade: '七年级' });
+    req.flush({ id: 9 });
+  });
+
+  it('编辑走 PATCH student/:id', () => {
+    service.update(7, { name: '小明', grade: '八年级' }).subscribe();
+
+    const req = http.expectOne('student/7');
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ name: '小明', grade: '八年级' });
+    req.flush({ id: 7 });
+  });
 });

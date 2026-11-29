@@ -1,5 +1,6 @@
 <page-header title="学生档案" [action]="actionTpl" [autoBreadcrumb]="false" />
 <ng-template #actionTpl>
+  <button nz-button type="button" nzType="primary" (click)="openCreate()">新建学生</button>
   <button nz-button type="button" (click)="fresh()">刷新</button>
 </ng-template>
 

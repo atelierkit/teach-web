@@ -16,6 +16,14 @@ export interface StudentRow {
   createdAt: number;
 }
 
+/** 新建 / 修改学生档案的提交内容 */
+export interface StudentPayload {
+  /** 姓名 */
+  name: string;
+  /** 年级 */
+  grade: string;
+}
+
 /** 登录账号（绑定候选），注：只取绑定需要的字段 */
 export interface AccountRow {
   /** 账号ID */
@@ -52,6 +60,27 @@ export class StudentService {
     return this.http.get<StudentRow[]>('student', {
       params: value ? { keyword: value } : {},
     });
+  }
+
+  /**
+   * 新建学生档案
+   *
+   * @param payload 提交内容
+   * @returns 新建的学生档案
+   */
+  create(payload: StudentPayload): Observable<StudentRow> {
+    return this.http.post<StudentRow>('student', payload);
+  }
+
+  /**
+   * 修改学生档案
+   *
+   * @param id 学生ID
+   * @param payload 提交内容
+   * @returns 修改后的学生档案
+   */
+  update(id: number, payload: StudentPayload): Observable<StudentRow> {
+    return this.http.patch<StudentRow>(`student/${id}`, payload);
   }
 
   /**

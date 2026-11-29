@@ -1,4 +1,12 @@
-import type { AccountRow, StudentRow } from './student.service';
+import type { AccountRow, StudentPayload, StudentRow } from './student.service';
+
+/** 建档 / 编辑表单取值 */
+export interface StudentForm {
+  /** 姓名 */
+  name: string;
+  /** 年级 */
+  grade: string;
+}
 
 /** 学生档案行：档案 + 登录账号信息 */
 export interface StudentAccountRow extends StudentRow {
@@ -105,4 +113,50 @@ export function accountLabel(
  */
 export function accountText(row: StudentAccountRow): string {
   return row.accountUsername || '未绑定';
+}
+
+/**
+ * 学生档案转表单初值
+ *
+ * @param row 学生档案，null 表示新建
+ * @returns 表单初值
+ */
+export function studentFormOf(row: StudentRow | null): StudentForm {
+  return { name: row?.name ?? '', grade: row?.grade ?? '' };
+}
+
+/**
+ * 表单校验
+ *
+ * 注：`sf` 的 `required` 不拦纯空格，这里补一道 —— 学生姓名是列表与复习页的主要标识，
+ * 允许空白等于允许一条“无名”档案。
+ *
+ * @param form 表单取值
+ * @returns 错误文案，通过时返回 null
+ */
+export function checkStudentForm(form: StudentForm): string | null {
+  const name = (form.name ?? '').trim();
+  if (!name) {
+    return '请填写学生姓名';
+  }
+  if (name.length > 50) {
+    return '姓名不能超过 50 字';
+  }
+  if ((form.grade ?? '').trim().length > 50) {
+    return '年级不能超过 50 字';
+  }
+  return null;
+}
+
+/**
+ * 表单转提交内容
+ *
+ * @param form 表单取值
+ * @returns 提交内容（两端去空白）
+ */
+export function buildStudentPayload(form: StudentForm): StudentPayload {
+  return {
+    name: (form.name ?? '').trim(),
+    grade: (form.grade ?? '').trim(),
+  };
 }

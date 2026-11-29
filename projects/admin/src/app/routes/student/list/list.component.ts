@@ -10,14 +10,18 @@ import { apiErrorMessage } from '@core';
 import { STColumn, STPage } from '@delon/abc/st';
 import { SHARED_IMPORTS } from '@shared';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalService } from 'ng-zorro-antd/modal';
 import { forkJoin } from 'rxjs';
 
+import { StudentEditComponent } from '../edit/edit.component';
 import {
   accountLabel,
   accountText,
   bindableAccounts,
+  buildStudentPayload,
   buildStudentRows,
   type StudentAccountRow,
+  type StudentForm,
 } from '../student.format';
 import { StudentService, type AccountRow, type StudentRow } from '../student.service';
 
@@ -39,6 +43,7 @@ import { StudentService, type AccountRow, type StudentRow } from '../student.ser
 export class StudentListComponent implements OnInit {
   private readonly studentSrv = inject(StudentService);
   private readonly msgSrv = inject(NzMessageService);
+  private readonly modalSrv = inject(NzModalService);
 
   /** 学生档案 */
   protected readonly students = signal<StudentRow[]>([]);
@@ -88,6 +93,10 @@ export class StudentListComponent implements OnInit {
       width: 220,
       buttons: [
         {
+          text: '编辑',
+          click: (row) => this.openEdit(row as StudentRow),
+        },
+        {
           text: '绑定账号',
           iif: (row) => !row['accountUserId'],
           click: (row) => this.openBind(row as StudentRow),
@@ -134,6 +143,58 @@ export class StudentListComponent implements OnInit {
   /** 按姓名查询 */
   protected search(): void {
     this.fresh();
+  }
+
+  /** 打开新建弹窗 */
+  protected openCreate(): void {
+    this.openModal(null);
+  }
+
+  /**
+   * 打开编辑弹窗
+   *
+   * @param row 学生档案
+   */
+  protected openEdit(row: StudentRow): void {
+    this.openModal(row);
+  }
+
+  /**
+   * 打开建档 / 编辑弹窗
+   *
+   * @param row 学生档案，null 表示新建
+   */
+  private openModal(row: StudentRow | null): void {
+    this.modalSrv
+      .create({
+        nzTitle: row ? `编辑学生 · ${row.name}` : '新建学生档案',
+        nzContent: StudentEditComponent,
+        nzData: row ? { row } : {},
+        nzFooter: null,
+        nzWidth: 520,
+      })
+      .afterClose.subscribe((form: StudentForm | null | undefined) => {
+        // 注：取消时 afterClose 也会触发，此时 form 为 null
+        if (!form) {
+          return;
+        }
+        /** 提交内容 */
+        const payload = buildStudentPayload(form);
+        /** 保存请求 */
+        const request = row
+          ? this.studentSrv.update(row.id, payload)
+          : this.studentSrv.create(payload);
+        request.subscribe({
+          next: () => {
+            this.msgSrv.success(row ? '已保存' : '已创建');
+            this.fresh();
+          },
+          error: (error: unknown) =>
+            this.msgSrv.error(
+              apiErrorMessage(error, row ? '保存失败，请稍后重试！' : '创建失败，请稍后重试！'),
+            ),
+        });
+      });
   }
 
   /**
