@@ -17,11 +17,11 @@ describe('assetUrl', () => {
   });
 
   it('协议相对的 baseUrl 用页面地址补协议后只取 origin', () => {
-    expect(assetUrl('/static/avatar/a.webp', '//localhost:3000/', 'http://192.168.1.3/')).toBe(
+    expect(assetUrl('/static/avatar/a.webp', '//localhost:3000/', 'http://192.0.2.10/')).toBe(
       'http://localhost:3000/static/avatar/a.webp',
     );
     expect(
-      assetUrl('/static/avatar/a.webp', 'https://api.example.com/', 'http://192.168.1.3/'),
+      assetUrl('/static/avatar/a.webp', 'https://api.example.com/', 'http://192.0.2.10/'),
     ).toBe('https://api.example.com/static/avatar/a.webp');
   });
 
@@ -48,7 +48,7 @@ describe('assetUrl', () => {
   });
 
   it('裸 key 有页面地址时能拼到后端源（后端未拼 /static/ 的兜底）', () => {
-    expect(assetUrl('avatar/a.webp', '//localhost:3000/', 'http://192.168.1.3/')).toBe(
+    expect(assetUrl('avatar/a.webp', '//localhost:3000/', 'http://192.0.2.10/')).toBe(
       'http://localhost:3000/avatar/a.webp',
     );
   });
