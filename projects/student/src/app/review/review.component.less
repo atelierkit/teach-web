@@ -24,6 +24,7 @@
   flex: 1;
   flex-direction: column;
   gap: 12px;
+  justify-content: center;
   margin-top: 12px;
 }
 
@@ -59,7 +60,10 @@
 
 .card {
   display: flex;
-  flex: 1;
+
+  /* 注：不拉满整屏 —— 拉满会在答案与底部按钮之间留出大片空白，
+     内容高度 + 垂直居中的观感更适合投影与笔记本 */
+  flex: 0 1 auto;
   flex-direction: column;
   gap: 16px;
   padding: 24px;
@@ -95,7 +99,7 @@
 .reveal {
   cursor: pointer;
   min-height: 48px;
-  margin-top: auto;
+  margin-top: 8px;
   border: 1px dashed #3370ff;
   border-radius: 12px;
   font: inherit;
