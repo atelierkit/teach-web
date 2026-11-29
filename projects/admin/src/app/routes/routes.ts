@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { setupGuard, startPageGuard } from '@core';
+import { adminAreaGuard, setupGuard, startPageGuard } from '@core';
 import { authSimpleCanActivate, authSimpleCanActivateChild } from '@delon/auth';
 
 import { LayoutBasic } from '../layout';
@@ -15,7 +15,12 @@ export const routes: Routes = [
     data: {},
     children: [
       { path: '', redirectTo: 'home', pathMatch: 'full' },
-      { path: 'home', component: HomeComponent, data: { title: '首页' } },
+      {
+        path: 'home',
+        component: HomeComponent,
+        canActivate: [adminAreaGuard],
+        data: { title: '首页' },
+      },
       // 账号管理（基本资料 / 更换邮箱 / 登录有效期），注：不需要管理员角色，任何登录用户都能改自己的资料
       {
         path: 'user',
@@ -31,6 +36,7 @@ export const routes: Routes = [
       // 学生档案（列表 + 登录账号绑定），注：绑定接口仅 admin，候选账号也来自 admin 接口
       {
         path: 'students',
+        canActivate: [adminAreaGuard],
         data: { title: '学生档案' },
         loadChildren: () => import('./student/routes').then((m) => m.routes),
       },
@@ -49,12 +55,14 @@ export const routes: Routes = [
       // 访问控制（用户 / 角色 / 令牌），注：页面挂在主布局下，导航走侧边菜单
       {
         path: 'auth',
+        canActivate: [adminAreaGuard],
         data: { title: '访问控制' },
         loadChildren: () => import('./auth/routes').then((m) => m.routes),
       },
       // 管理员（配置管理 / 操作日志 / 请求日志），注：接口一律按 @Allow('admin') 校验
       {
         path: 'admin',
+        canActivate: [adminAreaGuard],
         data: { title: '管理员' },
         loadChildren: () => import('./admin/routes').then((m) => m.routes),
       },

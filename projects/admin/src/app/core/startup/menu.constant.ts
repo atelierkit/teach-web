@@ -24,6 +24,8 @@ export const MENUS: Menu[] = [
         text: '首页',
         link: '/home',
         icon: { type: 'icon', value: 'home' },
+        // 注：仪表板是管理员视图；家长登录后直接落在学习统计，不需要这个入口
+        acl: 'admin',
       },
     ],
   },

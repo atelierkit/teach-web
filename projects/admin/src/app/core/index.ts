@@ -5,6 +5,8 @@ export * from './net/device';
 export * from './net/helper';
 export * from './startup/startup.service';
 export * from './start-page.guard';
+export * from './staff-landing';
+export * from './admin-area.guard';
 export * from './passport/passport.service';
 export * from './passport/setup.guard';
 export * from './site/site.format';
