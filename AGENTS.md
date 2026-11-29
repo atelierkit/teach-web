@@ -17,7 +17,8 @@
 | `student` | `projects/student` | 学生端（我的错题、复习、统计） | **否** |
 
 **为什么拆**（实测数据）：`admin` 首屏初始包 2.38 MB（传输约 457 KB），其中 641 KB 是 ng-zorro + delon 的主题 CSS；
-`student` 拆出来后初始包 **214 KB（传输约 59 KB），CSS 仅 384 字节**。学生端一个表格都不用，那 641 KB 属于纯浪费。
+`student` 拆出来后初始包 **214 KB（传输约 59 KB），CSS 仅 384 字节**；
+2026-11-29 接入登录与复习页后为 **277.75 KB（传输 74.73 KB）**，仍远低于 admin 的 2.38 MB。学生端一个表格都不用，那 641 KB 属于纯浪费。
 
 **硬约束**：
 
@@ -26,8 +27,10 @@
 - 两个应用各有独立的 `styles.less`、`index.html`、`environments/`、`tsconfig.{json,app,spec}.json`；
 - 根 `tsconfig.json` 的 `paths` 只服务 admin（`@shared` / `@core` / `@env` / `@_mock`），**student 不要用这些别名**。
 
-> **libs/core 尚未抽取**：`@core` 里的 `default.interceptor` 直接 import `@env/environment`，纯搬迁会失败，
-> 需要先改成 DI 注入（`API_CONFIG` token）。待学生端接入后端（M5）时再做，避免现在为无消费方的抽象付成本。
+> **libs/core 尚未抽取**：`@core` 里的 `default.interceptor` 直接 import `@env/environment`，纯搬迁会失败。
+> 学生端改为**自建轻量客户端**（`projects/student/src/app/core/{api,token,auth}.ts`，`fetch` + `token` 头），
+> 刻意不抽共享库 —— 抽出来必然把 `@delon/auth` 带进学生端，与“不引后台主题”的拆分目的相悖。
+> 将来若两端契约继续膨胀，再按 DI 方式抽 `API_CONFIG`。
 
 ## 技术栈
 
