@@ -28,6 +28,12 @@ export const routes: Routes = [
         data: { title: '错题' },
         loadChildren: () => import('./wrong-question/routes').then((m) => m.routes),
       },
+      // 学生档案（列表 + 登录账号绑定），注：绑定接口仅 admin，候选账号也来自 admin 接口
+      {
+        path: 'students',
+        data: { title: '学生档案' },
+        loadChildren: () => import('./student/routes').then((m) => m.routes),
+      },
       // 知识点（扁平共享词表），注：只有列表页，新建 / 编辑都在弹窗里
       {
         path: 'knowledge',

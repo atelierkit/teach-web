@@ -65,6 +65,19 @@ export const MENUS: Menu[] = [
     ],
   },
   {
+    // 注：暂时只给 admin —— 绑定候选来自 `/auth/user/index`（家长读不到）；M5 扩展后再放开
+    text: '学生',
+    group: true,
+    children: [
+      {
+        text: '学生档案',
+        link: '/students',
+        icon: { type: 'icon', value: 'team' },
+        acl: 'admin',
+      },
+    ],
+  },
+  {
     // 注：错题是本项目的主功能，放在管理员分组之前；家长与学生也都要看（后端按 scopeOf 过滤）
     text: '错题',
     group: true,
