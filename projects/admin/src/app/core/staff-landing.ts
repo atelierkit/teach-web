@@ -8,7 +8,9 @@
 
 /** 管理员仪表板 */
 export const STAFF_HOME = '/home';
-/** 家长（及非管理员）落地页 */
+/** 家长落地页 */
+export const STAFF_CHILDREN = '/children';
+/** 其他非管理员（如学生误入员工端）的只读落地页 */
 export const STAFF_STATS = '/stats';
 
 /**
@@ -18,7 +20,10 @@ export const STAFF_STATS = '/stats';
  * @returns 路由地址
  */
 export function landingUrlOf(roles: string[]): string {
-  return roles.includes('admin') ? STAFF_HOME : STAFF_STATS;
+  if (roles.includes('admin')) {
+    return STAFF_HOME;
+  }
+  return roles.includes('parent') ? STAFF_CHILDREN : STAFF_STATS;
 }
 
 /**

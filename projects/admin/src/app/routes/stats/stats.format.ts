@@ -30,6 +30,19 @@ export function percentText(rate: number): string {
 }
 
 /**
+ * 比例转 0–100 的数值（进度条宽度、卡片进度用）
+ *
+ * @param rate 0–1 的比例
+ * @returns 0–100 的整数
+ */
+export function percentValue(rate: number): number {
+  if (!Number.isFinite(rate)) {
+    return 0;
+  }
+  return Math.round(Math.min(1, Math.max(0, rate)) * 100);
+}
+
+/**
  * 总览卡片
  *
  * @param overview 总览数据

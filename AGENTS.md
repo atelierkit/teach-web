@@ -94,7 +94,7 @@ yarn lint             # 两个应用的 lint:ts + 全仓 stylelint
 ```
 
 角色与前端边界：**员工端（本应用）同时承载 `admin` 与 `parent`**，登录后按角色落地
-（`core/staff-landing.ts`：admin → `/home`，parent → `/stats`）；仪表板、访问控制、配置与日志由
+（`core/staff-landing.ts`：admin → `/home`，parent → `/children`「我的孩子」）；仪表板、访问控制、配置与日志由
 `adminAreaGuard` 守住，家长手输 URL 会被送回学习统计。老师端待班级/任教模型落地后再独立成应用。
 
 部署：**两个应用各自打一个镜像、各自部署在一个域名的根路径 `/`**：

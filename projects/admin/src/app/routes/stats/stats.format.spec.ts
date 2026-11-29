@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { knowledgeSummary, masteryLevelOf, overviewCards, percentText } from './stats.format';
+import {
+  knowledgeSummary,
+  masteryLevelOf,
+  overviewCards,
+  percentText,
+  percentValue,
+} from './stats.format';
 import type { KnowledgeStats, StatsOverview } from './stats.service';
 
 /**
@@ -40,6 +46,15 @@ describe('percentText', () => {
     expect(percentText(Number.NaN)).toBe('0%');
     expect(percentText(1.5)).toBe('100%');
     expect(percentText(-1)).toBe('0%');
+  });
+});
+
+describe('percentValue', () => {
+  it('转成 0–100 的整数', () => {
+    expect(percentValue(0.5)).toBe(50);
+    expect(percentValue(1 / 3)).toBe(33);
+    expect(percentValue(2)).toBe(100);
+    expect(percentValue(Number.NaN)).toBe(0);
   });
 });
 

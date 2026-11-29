@@ -72,6 +72,13 @@ export const MENUS: Menu[] = [
     group: true,
     children: [
       {
+        // 注：家长落地页，管理员不需要
+        text: '我的孩子',
+        link: '/children',
+        icon: { type: 'icon', value: 'team' },
+        acl: 'parent',
+      },
+      {
         text: '学生档案',
         link: '/students',
         icon: { type: 'icon', value: 'team' },

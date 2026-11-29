@@ -33,6 +33,12 @@ export const routes: Routes = [
         data: { title: '错题' },
         loadChildren: () => import('./wrong-question/routes').then((m) => m.routes),
       },
+      // 我的孩子（家长落地页），注：数据由后端 scopeOf 过滤，管理员也能打开
+      {
+        path: 'children',
+        data: { title: '我的孩子' },
+        loadChildren: () => import('./children/routes').then((m) => m.routes),
+      },
       // 学生档案（列表 + 登录账号绑定），注：绑定接口仅 admin，候选账号也来自 admin 接口
       {
         path: 'students',

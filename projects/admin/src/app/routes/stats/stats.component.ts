@@ -6,6 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { apiErrorMessage } from '@core';
 import { STColumn, STPage } from '@delon/abc/st';
 import { SHARED_IMPORTS } from '@shared';
@@ -37,6 +38,7 @@ export class StatsComponent implements OnInit {
   private readonly statsSrv = inject(StatsService);
   private readonly studentSrv = inject(StudentService);
   private readonly msgSrv = inject(NzMessageService);
+  private readonly route = inject(ActivatedRoute);
 
   /** 学生候选 */
   protected readonly students = signal<StudentRow[]>([]);
@@ -90,6 +92,12 @@ export class StatsComponent implements OnInit {
 
   /** 页面初始化 */
   ngOnInit(): void {
+    // 注：从「我的孩子」点进来会带 ?studentId=，直接选中该孩子
+    const raw = this.route.snapshot.queryParamMap.get('studentId');
+    const id = raw ? Number(raw) : NaN;
+    if (Number.isInteger(id) && id > 0) {
+      this.studentId.set(id);
+    }
     this.loadStudents();
     this.loadStats();
   }
