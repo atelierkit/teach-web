@@ -1,6 +1,8 @@
 import { Routes } from '@angular/router';
 
+import { authGuard } from './core/guard';
 import { HomeComponent } from './home/home.component';
+import { LoginComponent } from './login/login.component';
 
 /**
  * 学生端路由
@@ -9,6 +11,19 @@ import { HomeComponent } from './home/home.component';
  * 路由本身不要再写 `/s`，否则部署到别的前缀时要改两处。
  */
 export const routes: Routes = [
-  { path: '', component: HomeComponent, data: { title: '我的学习' } },
+  { path: 'login', component: LoginComponent, data: { title: '登录' } },
+  {
+    path: '',
+    component: HomeComponent,
+    canActivate: [authGuard],
+    data: { title: '我的学习' },
+  },
+  {
+    path: 'review',
+    // 注：懒加载 —— 复习页含键盘与卡片逻辑，首屏（首页）不需要它
+    loadComponent: () => import('./review/review.component').then((m) => m.ReviewComponent),
+    canActivate: [authGuard],
+    data: { title: '今日复习' },
+  },
   { path: '**', redirectTo: '' },
 ];

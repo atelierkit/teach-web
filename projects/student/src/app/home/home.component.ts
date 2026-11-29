@@ -1,10 +1,15 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+
+import { ApiError, api } from '../core/api';
+import { logout } from '../core/auth';
+import type { ReviewSummary } from '../core/models';
 
 /**
- * 学生端首页（占位）
+ * 学生端首页
  *
- * 现在只放三个入口的骨架，用来验证「独立构建 + 独立样式」这条链路是否通。
- * 真实内容在 M5 接入：我的错题 / 今日复习 / 我的统计。
+ * 注：只做三件事 —— 显示今日待复习数、进入复习、退出登录。
+ * “我的错题 / 我的统计”仍留占位（M5），但不给假按钮：`ready=false` 的卡片明确标注。
  *
  * ⚠️ 预留约定（见方案 §7.3(0)）：
  * 1. 容器用 `max-width`，不要写死像素宽度；
@@ -17,11 +22,44 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './home.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HomeComponent {
-  /** 入口占位，`ready=false` 的暂时不可点 */
+export class HomeComponent implements OnInit {
+  private readonly router = inject(Router);
+
+  /** 复习概览 */
+  protected readonly summary = signal<ReviewSummary | null>(null);
+  /** 加载中 */
+  protected readonly loading = signal(true);
+  /** 错误提示 */
+  protected readonly error = signal('');
+  /** 占位入口 */
   protected readonly entries = [
     { text: '我的错题', desc: '按知识点归类，支持筛选', ready: false },
-    { text: '今日复习', desc: '按间隔调度挑出来的题', ready: false },
     { text: '我的统计', desc: '掌握情况与趋势', ready: false },
   ];
+
+  /** 加载概览 */
+  async ngOnInit(): Promise<void> {
+    try {
+      this.summary.set(await api<ReviewSummary>('review/summary'));
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        await this.router.navigateByUrl('/login');
+        return;
+      }
+      this.error.set(error instanceof Error ? error.message : '加载失败，请稍后重试');
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  /** 进入复习 */
+  protected openReview(): void {
+    void this.router.navigateByUrl('/review');
+  }
+
+  /** 退出登录 */
+  protected async signOut(): Promise<void> {
+    await logout();
+    await this.router.navigateByUrl('/login');
+  }
 }
