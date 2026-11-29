@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { ApiError, api } from '../core/api';
 import { logout } from '../core/auth';
@@ -21,6 +21,7 @@ import type { ReviewSummary } from '../core/models';
   templateUrl: './home.component.html',
   styleUrl: './home.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterLink],
 })
 export class HomeComponent implements OnInit {
   private readonly router = inject(Router);
@@ -33,8 +34,13 @@ export class HomeComponent implements OnInit {
   protected readonly error = signal('');
   /** 占位入口 */
   protected readonly entries = [
-    { text: '我的错题', desc: '按知识点归类，支持筛选', ready: false },
-    { text: '我的统计', desc: '掌握情况与趋势', ready: false },
+    { text: '我的错题', desc: '按知识点归类，支持筛选', ready: false, link: '' },
+    {
+      text: '我的统计',
+      desc: '掌握率与薄弱知识点',
+      ready: true,
+      link: '/stats',
+    },
   ];
 
   /** 加载概览 */

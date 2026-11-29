@@ -19,6 +19,12 @@ export const routes: Routes = [
     data: { title: '我的学习' },
   },
   {
+    path: 'stats',
+    loadComponent: () => import('./stats/stats.component').then((m) => m.StatsComponent),
+    canActivate: [authGuard],
+    data: { title: '我的统计' },
+  },
+  {
     path: 'review',
     // 注：懒加载 —— 复习页含键盘与卡片逻辑，首屏（首页）不需要它
     loadComponent: () => import('./review/review.component').then((m) => m.ReviewComponent),

@@ -35,11 +35,18 @@
 
   <section class="entries">
     @for (entry of entries; track entry.text) {
-      <article class="entry entry-disabled">
-        <h2 class="entry-title">{{ entry.text }}</h2>
-        <p class="entry-desc">{{ entry.desc }}</p>
-        <span class="entry-badge">待接入</span>
-      </article>
+      @if (entry.ready) {
+        <a class="entry entry-ready" [routerLink]="entry.link">
+          <h2 class="entry-title">{{ entry.text }}</h2>
+          <p class="entry-desc">{{ entry.desc }}</p>
+        </a>
+      } @else {
+        <article class="entry entry-disabled">
+          <h2 class="entry-title">{{ entry.text }}</h2>
+          <p class="entry-desc">{{ entry.desc }}</p>
+          <span class="entry-badge">待接入</span>
+        </article>
+      }
     }
   </section>
 </div>
