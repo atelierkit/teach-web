@@ -34,6 +34,12 @@ export const routes: Routes = [
         data: { title: '学生档案' },
         loadChildren: () => import('./student/routes').then((m) => m.routes),
       },
+      // 学习统计（掌握率 / 复习量 / 知识点分布）
+      {
+        path: 'stats',
+        data: { title: '学习统计' },
+        loadChildren: () => import('./stats/routes').then((m) => m.routes),
+      },
       // 知识点（扁平共享词表），注：只有列表页，新建 / 编辑都在弹窗里
       {
         path: 'knowledge',

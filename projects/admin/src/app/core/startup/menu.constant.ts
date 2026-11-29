@@ -75,6 +75,13 @@ export const MENUS: Menu[] = [
         icon: { type: 'icon', value: 'team' },
         acl: 'admin',
       },
+      {
+        // 注：家长也能看，但只看得到名下孩子（后端按 scopeOf 过滤）
+        text: '学习统计',
+        link: '/stats',
+        icon: { type: 'icon', value: 'dashboard' },
+        acl: ['admin', 'parent'],
+      },
     ],
   },
   {
