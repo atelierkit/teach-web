@@ -38,5 +38,12 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: { title: '今日复习' },
   },
+  {
+    path: 'device',
+    // 注：只有学生本人能进 —— 自助签发 Key 需要账号绑定了学生档案
+    loadComponent: () => import('./device/device.component').then((m) => m.DeviceComponent),
+    canActivate: [authGuard],
+    data: { title: '我的设备' },
+  },
   { path: '**', redirectTo: '' },
 ];
