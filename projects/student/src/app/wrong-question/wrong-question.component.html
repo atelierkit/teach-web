@@ -94,9 +94,16 @@
             </div>
           }
 
-          <button class="toggle" type="button" (click)="toggle(item.id)">
-            {{ expandedId() === item.id ? '收起' : '展开答案' }}
-          </button>
+          <div class="item-actions">
+            <button class="toggle" type="button" (click)="toggle(item.id)">
+              {{ expandedId() === item.id ? '收起' : '展开答案' }}
+            </button>
+            @if (item.hasAnalysis) {
+              <a class="detail" [routerLink]="['/wrong-questions', item.id]"> 看完整解析 → </a>
+            } @else {
+              <span class="detail detail-empty">解析待补</span>
+            }
+          </div>
         </li>
       }
     </ul>

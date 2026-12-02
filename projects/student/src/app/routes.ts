@@ -26,6 +26,16 @@ export const routes: Routes = [
     data: { title: '我的错题' },
   },
   {
+    path: 'wrong-questions/:id',
+    // 注：解析正文较重（含 KaTeX），单独切一个 chunk，列表页不背这份体积
+    loadComponent: () =>
+      import('./wrong-question/detail/detail.component').then(
+        (m) => m.WrongQuestionDetailComponent,
+      ),
+    canActivate: [authGuard],
+    data: { title: '错题详情' },
+  },
+  {
     path: 'stats',
     loadComponent: () => import('./stats/stats.component').then((m) => m.StatsComponent),
     canActivate: [authGuard],
