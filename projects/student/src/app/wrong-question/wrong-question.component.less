@@ -1,5 +1,5 @@
 .page {
-  max-width: 760px;
+  max-width: 1100px;
   margin: 0 auto;
   padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
 }
@@ -31,6 +31,56 @@
   border: 1px solid var(--stu-border);
   border-radius: 12px;
   background: var(--stu-bg-elevated);
+}
+
+/**
+ * 主区：小屏单列（筛选在上），桌面左栏筛选 + 右栏列表
+ *
+ * 断点只设 768px 一档（`teach-project-plan-2026-11-27.md` §7.3(b)）。
+ * 用 Grid 而不是给每块写 media query —— 布局切换只在一处发生。
+ */
+.layout {
+  display: grid;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.results {
+  /* 注：grid 子项默认 min-width:auto，长题干会把整列撑出容器 */
+  min-width: 0;
+}
+
+.layout .list {
+  margin-top: 0;
+}
+
+@media (min-width: 768px) {
+  .layout {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .filters {
+    position: sticky;
+    top: 16px;
+    margin-top: 0;
+  }
+
+  /* 侧栏里一行一个控件，比横排更像筛选栏 */
+  .filters .filter-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filters .search,
+  .filters .field {
+    min-width: 0;
+  }
+
+  .filters .primary {
+    width: 100%;
+  }
 }
 
 .filter-row {

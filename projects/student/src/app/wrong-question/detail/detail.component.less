@@ -1,7 +1,42 @@
 .page {
-  max-width: 760px;
+  max-width: 1100px;
   margin: 0 auto;
   padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+}
+
+/**
+ * 两栏只在桌面生效：左题目、右解析
+ *
+ * 断点沿用全站唯一的 768px（`teach-project-plan-2026-11-27.md` §7.3(b)）。
+ * 小屏是单列，题目在上、解析在下 —— 与阅读顺序一致，不需要抽屉。
+ */
+.layout {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.layout .card {
+  margin-top: 0;
+}
+
+.analysis {
+  display: grid;
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .layout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* 读右侧解析时题干始终可见 —— 数学题离开题干没法对照 */
+  .question {
+    position: sticky;
+    top: 16px;
+  }
 }
 
 .page-head {
