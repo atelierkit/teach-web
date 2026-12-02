@@ -1,7 +1,6 @@
 .page {
-  max-width: 1100px;
   margin: 0 auto;
-  padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+  padding: 16px 24px calc(32px + env(safe-area-inset-bottom));
 }
 
 /**
@@ -23,6 +22,21 @@
 .analysis {
   display: grid;
   gap: 12px;
+}
+
+/**
+ * 超宽屏下限住正文行宽
+ *
+ * 注：容器全宽之后，2560 屏上解析栏能到 1200px，一行 100+ 字反而更难读。
+ * 76ch 是正文的舒适上限；限的是**文字块**，不是卡片 —— 卡片仍然铺满，
+ * 视觉结构保持一致，只是文字不跟着无限拉伸。
+ */
+.analysis .stu-rich {
+  max-width: 76ch;
+}
+
+.question .stem {
+  max-width: 64ch;
 }
 
 @media (min-width: 768px) {
